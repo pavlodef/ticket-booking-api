@@ -1,0 +1,25 @@
+[project]
+name = "ticket-booking-api"
+version = "0.1.0"
+description = "Ticket booking API with ticket holds, idempotent payments and hold expiration."
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
+# Depends()/Header() in argument defaults is the intended FastAPI idiom.
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+# async endpoints + SQLAlchemy's greenlet bridge run code off the main thread;
+# without this coverage under-reports the service layer.
+concurrency = ["thread", "greenlet"]
+source = ["app"]

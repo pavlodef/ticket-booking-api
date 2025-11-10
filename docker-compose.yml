@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Keep the SQLite file on a named volume so data survives restarts.
+      DATABASE_URL: sqlite+aiosqlite:////data/tickets.db
+      HOLD_DURATION_MINUTES: "15"
+      SWEEP_INTERVAL_SECONDS: "60"
+    volumes:
+      - ticket_data:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status == 200 else 1)
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  ticket_data:
